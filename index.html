@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Dispo — Protótipo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F5FAF8;
+    --surface: #FFFFFF;
+    --ink: #10231C;
+    --ink-soft: #5B6E67;
+    --line: #E4EEE9;
+    --mint: #17D6A3;
+    --mint-deep: #0BAE85;
+    --mint-tint: #E4FBF3;
+    --orange: #FF9B4D;
+    --orange-tint: #FFF1E2;
+    --blue: #3557FF;
+    --blue-deep: #2543D6;
+    --blue-tint: #EAEEFF;
+    --gray-dot: #A9B6B0;
+    --radius-lg: 26px;
+    --radius-md: 18px;
+    --radius-sm: 12px;
+    --shadow: 0 12px 30px -14px rgba(16,35,28,0.22);
+    --shadow-sm: 0 4px 14px -6px rgba(16,35,28,0.18);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Inter', sans-serif;
+    background: radial-gradient(circle at 15% 0%, #EFFBF6 0%, #E8F3EE 45%, #E1EEE7 100%);
+    min-height:100vh;
+    color:var(--ink);
+    padding: 28px 16px 60px;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,h2,h3,.display{ font-family:'Plus Jakarta Sans', sans-serif; }
+
+  /* ---------- top switcher ---------- */
+  .lab-header{ max-width:1180px; margin:0 auto 22px; }
+  .lab-title{ font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--mint-deep); margin-bottom:4px;}
+  .lab-sub{ font-size:14px; color:var(--ink-soft); margin-bottom:18px; max-width:560px; line-height:1.5;}
+  .tabs{ display:flex; flex-wrap:wrap; gap:8px; }
+  .tab-btn{
+    font-family:'Inter'; font-size:13px; font-weight:600; color:var(--ink-soft);
+    background:var(--surface); border:1px solid var(--line); padding:9px 16px;
+    border-radius:100px; cursor:pointer; transition:.2s; white-space:nowrap;
+  }
+  .tab-btn:hover{ border-color:var(--mint); color:var(--ink); }
+  .tab-btn.active{ background:var(--ink); color:#fff; border-color:var(--ink); }
+
+  .stage{ max-width:1180px; margin:0 auto; display:flex; gap:26px; flex-wrap:wrap; align-items:flex-start; justify-content:center; }
+  .screen-wrap{ display:none; }
+  .screen-wrap.active{ display:flex; gap:26px; flex-wrap:wrap; justify-content:center; width:100%;}
+
+  /* ---------- phone frame ---------- */
+  .phone{
+    width:376px; height:788px; background:#050B09; border-radius:52px;
+    padding:14px; box-shadow: var(--shadow), 0 0 0 2px #1a1f1d;
+    position:relative; flex-shrink:0;
+  }
+  .phone .notch{
+    position:absolute; top:14px; left:50%; transform:translateX(-50%);
+    width:120px; height:26px; background:#050B09; border-radius:0 0 18px 18px; z-index:30;
+  }
+  .screen{
+    width:100%; height:100%; background:var(--bg); border-radius:38px; overflow:hidden;
+    position:relative; display:flex; flex-direction:column;
+  }
+  .statusbar{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:16px 26px 6px; font-size:13px; font-weight:700; color:var(--ink); flex-shrink:0;
+  }
+  .home-indicator{
+    position:absolute; bottom:8px; left:50%; transform:translateX(-50%);
+    width:120px; height:4px; background:#0000001f; border-radius:10px; z-index:20;
+  }
+  .screen-body{ flex:1; overflow-y:auto; padding-bottom:20px; }
+  .screen-body::-webkit-scrollbar{ display:none; }
+
+  /* caption under phone */
+  .caption{ margin-top:14px; text-align:center; font-size:13px; color:var(--ink-soft); max-width:376px; line-height:1.5;}
+  .caption b{ color:var(--ink); }
+  .phone-col{ display:flex; flex-direction:column; align-items:center; }
+
+  /* ---------- shared UI atoms ---------- */
+  .px{ padding-left:22px; padding-right:22px; }
+  .eyebrow{ font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--mint-deep); }
+  .pill{ display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:100px; font-size:12px; font-weight:700; }
+  .pill-green{ background:var(--mint-tint); color:var(--mint-deep); }
+  .pill-orange{ background:var(--orange-tint); color:#C96A1E; }
+  .pill-gray{ background:#EEF1F0; color:var(--ink-soft); }
+
+  .dot{ width:9px; height:9px; border-radius:50%; position:relative; flex-shrink:0;}
+  .dot-green{ background:var(--mint); }
+  .dot-orange{ background:var(--orange); }
+  .dot-gray{ background:var(--gray-dot); }
+  .dot::after{
+    content:''; position:absolute; inset:-6px; border-radius:50%;
+    border:1.5px solid currentColor; opacity:0; 
+  }
+  .dot-green.pulse::after{ border-color:var(--mint); animation: pulse-ring 2.2s ease-out infinite; }
+  .dot-orange.pulse::after{ border-color:var(--orange); animation: pulse-ring 2.2s ease-out infinite; }
+  @keyframes pulse-ring{
+    0%{ opacity:.55; transform:scale(.4); }
+    80%{ opacity:0; transform:scale(1.8); }
+    100%{ opacity:0; transform:scale(1.8); }
+  }
+
+  .btn{
+    font-family:'Inter'; font-weight:700; font-size:14.5px; border:none; cursor:pointer;
+    border-radius:16px; padding:15px 18px; display:flex; align-items:center; justify-content:center; gap:8px;
+    transition:.15s transform ease, .2s box-shadow ease;
+  }
+  .btn:active{ transform:scale(.97); }
+  .btn-primary{ background:var(--blue); color:#fff; box-shadow:0 10px 20px -8px rgba(53,87,255,.55);}
+  .btn-primary:hover{ background:var(--blue-deep); }
+  .btn-mint{ background:var(--mint); color:#04201A; box-shadow:0 10px 20px -8px rgba(23,214,163,.5);}
+  .btn-outline{ background:#fff; color:var(--ink); border:1.4px solid var(--line); }
+  .btn-ghost{ background:transparent; color:var(--ink-soft); }
+  .btn-block{ width:100%; }
+
+  .card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow-sm); }
+
+  .icon{ width:19px; height:19px; display:inline-block; flex-shrink:0; }
+  .icon svg{ width:100%; height:100%; }
+
+  /* ---------- SCREEN 1: Descoberta / Home ---------- */
+  .search-bar{
+    display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--line);
+    border-radius:16px; padding:12px 16px; box-shadow:var(--shadow-sm); margin-top:6px;
+  }
+  .search-bar input{ border:none; outline:none; font-family:'Inter'; font-size:14px; flex:1; background:transparent; color:var(--ink); }
+  .search-bar input::placeholder{ color:#9AA9A3; }
+
+  .map-box{
+    margin:16px 22px 4px; height:230px; border-radius:22px; position:relative; overflow:hidden;
+    background:
+      radial-gradient(circle at 30% 20%, #DFF3 EC 0%, transparent 0%),
+      linear-gradient(135deg, #DCEFE8 0%, #CFE7DD 55%, #C5E0D5 100%);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .map-grid{ position:absolute; inset:0; opacity:.5;
+    background-image: linear-gradient(#B9D6C9 1px, transparent 1px), linear-gradient(90deg, #B9D6C9 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+  .map-user{
+    position:absolute; top:52%; left:46%; width:16px; height:16px; border-radius:50%;
+    background:var(--blue); box-shadow:0 0 0 5px rgba(53,87,255,.22);
+  }
+  .map-pin{ position:absolute; display:flex; flex-direction:column; align-items:center; }
+  .map-pin .dot{ width:13px; height:13px; box-shadow:0 2px 6px rgba(0,0,0,.18); }
+  .map-pin .dot::after{ inset:-8px; }
+  .map-tag{
+    margin-top:4px; background:var(--ink); color:#fff; font-size:10px; font-weight:700; padding:3px 8px;
+    border-radius:8px; white-space:nowrap; box-shadow:var(--shadow-sm);
+  }
+
+  .section-title{ display:flex; align-items:center; justify-content:space-between; margin:20px 22px 10px; }
+  .section-title h3{ font-size:16px; }
+  .section-title span{ font-size:12.5px; color:var(--mint-deep); font-weight:700; }
+
+  .place-card{ display:flex; gap:12px; padding:14px; margin:0 22px 12px; align-items:center; cursor:pointer; }
+  .place-thumb{ width:56px; height:56px; border-radius:14px; flex-shrink:0; background-size:cover; background-position:center; }
+  .place-info{ flex:1; min-width:0; }
+  .place-info .name{ font-size:14.5px; font-weight:700; margin-bottom:2px; }
+  .place-info .meta{ font-size:12px; color:var(--ink-soft); display:flex; align-items:center; gap:5px; flex-wrap:wrap;}
+  .chev{ color:#C4CEC9; }
+
+  .fab{
+    position:absolute; bottom:88px; right:20px; background:var(--ink); color:#fff; border-radius:100px;
+    padding:12px 18px 12px 14px; display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700;
+    box-shadow:0 14px 26px -10px rgba(0,0,0,.4); cursor:pointer; z-index:10;
+  }
+  .fab .dice{ animation: shake 3.4s ease-in-out infinite; }
+  @keyframes shake{ 0%,88%,100%{transform:rotate(0);} 90%{transform:rotate(-14deg);} 93%{transform:rotate(10deg);} 96%{transform:rotate(-6deg);} }
+
+  .tabbar{
+    position:absolute; bottom:0; left:0; right:0; background:rgba(255,255,255,.92); backdrop-filter:blur(10px);
+    border-top:1px solid var(--line); display:flex; padding:10px 10px 26px;
+  }
+  .tabbar-item{ flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:10.5px; font-weight:600; color:#9AA9A3; }
+  .tabbar-item.active{ color:var(--blue); }
+
+  /* ---------- SCREEN 2: Perfil do local ---------- */
+  .hero-photo{
+    height:210px; position:relative; flex-shrink:0;
+    background: linear-gradient(160deg,#F0C99B,#E39A6B 55%, #C97A54);
+  }
+  .hero-top{ position:absolute; top:16px; left:18px; right:18px; display:flex; justify-content:space-between; align-items:flex-start; }
+  .circle-btn{ width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,.92); display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow-sm); cursor:pointer;}
+  .badge-float{
+    position:absolute; left:20px; bottom:-22px; background:#fff; border-radius:18px; padding:12px 16px;
+    box-shadow:var(--shadow); display:flex; align-items:center; gap:10px; right:20px;
+  }
+  .badge-float .badge-dot{ width:12px; height:12px; }
+  .badge-float .badge-dot::after{ inset:-8px; }
+  .badge-float .t1{ font-size:13.5px; font-weight:800; }
+  .badge-float .t2{ font-size:11.5px; color:var(--ink-soft); }
+
+  .place-header{ padding:34px 22px 6px; }
+  .place-header h2{ font-size:21px; margin-bottom:4px; }
+  .place-header .cat{ font-size:13px; color:var(--ink-soft); }
+  .stars{ color:#F5A623; font-size:13px; font-weight:700; margin-left:2px;}
+
+  .action-list{ display:flex; flex-direction:column; gap:10px; padding: 8px 22px 4px; }
+  .action-row{
+    display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:16px; cursor:pointer;
+    border:1.4px solid var(--line); background:#fff; transition:.15s;
+  }
+  .action-row:hover{ border-color:var(--mint); }
+  .action-row .aic{ width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .action-row .at{ font-size:14px; font-weight:700; }
+  .action-row .as{ font-size:11.5px; color:var(--ink-soft); }
+  .action-row .arrow{ margin-left:auto; color:#C4CEC9; }
+
+  .info-strip{ display:flex; gap:18px; padding:14px 22px; font-size:12.5px; color:var(--ink-soft); }
+  .info-strip div{ display:flex; align-items:center; gap:6px;}
+
+  /* ---------- SCREEN 3: Fila virtual ---------- */
+  .queue-hero{ text-align:center; padding:34px 22px 10px; }
+  .queue-ring{ width:170px; height:170px; margin:14px auto 6px; position:relative; }
+  .queue-ring svg{ width:100%; height:100%; transform:rotate(-90deg); }
+  .queue-ring .num{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .queue-ring .num b{ font-size:40px; font-family:'Plus Jakarta Sans'; }
+  .queue-ring .num span{ font-size:11.5px; color:var(--ink-soft); font-weight:600; }
+
+  .queue-list{ margin:18px 22px; }
+  .queue-row{ display:flex; align-items:center; gap:12px; padding:11px 4px; border-bottom:1px solid var(--line); font-size:13.5px; }
+  .queue-row .qavatar{ width:30px; height:30px; border-radius:50%; background:var(--blue-tint); color:var(--blue); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px;}
+  .queue-row.me{ background:var(--mint-tint); border-radius:12px; padding-left:10px; padding-right:10px; font-weight:700;}
+
+  .notice-box{
+    margin:16px 22px; background:var(--blue-tint); border-radius:16px; padding:14px 16px; display:flex; gap:10px; align-items:flex-start;
+  }
+  .notice-box p{ font-size:12.5px; color:#2B3F8F; line-height:1.5; }
+
+  /* ---------- SCREEN 4: Checkout ---------- */
+  .summary-card{ margin:18px 22px; padding:18px; }
+  .summary-row{ display:flex; justify-content:space-between; align-items:center; padding:9px 0; font-size:13.5px; }
+  .summary-row.total{ border-top:1.4px dashed var(--line); margin-top:6px; padding-top:14px; font-weight:800; font-size:15px; }
+  .summary-row .lbl{ color:var(--ink-soft); }
+  .now-tag{ background:var(--mint-tint); color:var(--mint-deep); font-weight:800; font-size:11.5px; padding:4px 10px; border-radius:100px; }
+
+  .pay-row{
+    display:flex; align-items:center; gap:12px; margin:14px 22px; padding:14px 16px; border-radius:16px; border:1.4px solid var(--line); background:#fff;
+  }
+  .pay-row .pic{ width:40px; height:26px; border-radius:6px; background:linear-gradient(120deg,#3557FF,#17D6A3); }
+  .pay-row .pt{ font-size:13.5px; font-weight:700; }
+  .pay-row .ps{ font-size:11.5px; color:var(--ink-soft); }
+
+  .confirm-zone{ margin:26px 22px 10px; display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .bio-ring{ width:64px; height:64px; border-radius:50%; background:var(--ink); display:flex; align-items:center; justify-content:center; }
+  .bio-txt{ font-size:12px; color:var(--ink-soft); text-align:center; }
+
+  /* ---------- SCREEN 5: Confirmação ---------- */
+  .confirm-top{ text-align:center; padding:30px 22px 6px; }
+  .check-badge{ width:56px; height:56px; border-radius:50%; background:var(--mint-tint); display:flex; align-items:center; justify-content:center; margin:0 auto 12px; }
+  .qr-card{ margin:14px 22px; padding:22px; display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .qr-box{ width:170px; height:170px; border-radius:16px; background:#fff; display:flex; align-items:center; justify-content:center; border:1.4px solid var(--line); }
+  .timer-ring{ width:64px; height:64px; position:relative; }
+  .timer-ring svg{ width:100%; height:100%; transform:rotate(-90deg); }
+  .timer-row{ display:flex; align-items:center; gap:14px; width:100%; }
+  .timer-row .tt{ font-size:13.5px; font-weight:800; }
+  .timer-row .ts{ font-size:11.5px; color:var(--ink-soft); }
+
+  .wallet-row{ display:flex; gap:10px; margin:16px 22px; }
+  .wallet-row .btn{ flex:1; font-size:13px; padding:13px; }
+
+  /* ---------- PARTNER PANEL (tablet) ---------- */
+  .tablet{
+    width:760px; background:#0C1210; border-radius:26px; padding:16px; box-shadow:var(--shadow), 0 0 0 2px #1a1f1d;
+    flex-shrink:0;
+  }
+  .tscreen{ background:var(--bg); border-radius:14px; overflow:hidden; display:flex; min-height:560px; }
+  .side-nav{ width:196px; background:var(--ink); color:#fff; padding:26px 18px; display:flex; flex-direction:column; gap:4px; flex-shrink:0;}
+  .side-nav .logo{ font-family:'Plus Jakarta Sans'; font-weight:800; font-size:18px; margin-bottom:26px; display:flex; align-items:center; gap:8px;}
+  .side-nav .logo .dotlogo{ width:10px;height:10px;border-radius:50%; background:var(--mint);}
+  .side-item{ padding:10px 12px; border-radius:10px; font-size:13px; font-weight:600; color:#B7C4BF; display:flex; align-items:center; gap:10px; cursor:pointer;}
+  .side-item.active{ background:rgba(255,255,255,.1); color:#fff; }
+  .side-foot{ margin-top:auto; font-size:11.5px; color:#7C8A85; line-height:1.5; }
+
+  .panel-main{ flex:1; padding:26px 30px; overflow-y:auto; }
+  .panel-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+  .panel-head h2{ font-size:19px; }
+  .panel-head .sub{ font-size:12.5px; color:var(--ink-soft); margin-top:2px;}
+  .live-tag{ display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--mint-deep); background:var(--mint-tint); padding:6px 12px; border-radius:100px;}
+  .live-tag .dt{ width:7px;height:7px;border-radius:50%;background:var(--mint); }
+
+  .kpi-row{ display:flex; gap:14px; margin-bottom:22px; }
+  .kpi{ flex:1; padding:16px; }
+  .kpi .kl{ font-size:11.5px; color:var(--ink-soft); font-weight:600; margin-bottom:6px;}
+  .kpi .kv{ font-size:24px; font-family:'Plus Jakarta Sans'; font-weight:800; }
+
+  .stepper-card{ display:flex; align-items:center; justify-content:space-between; padding:18px 20px; margin-bottom:16px;}
+  .stepper-card .sl{ font-size:14px; font-weight:700; }
+  .stepper-card .ss{ font-size:12px; color:var(--ink-soft); margin-top:2px;}
+  .stepper{ display:flex; align-items:center; gap:14px; }
+  .step-btn{ width:34px; height:34px; border-radius:10px; border:1.4px solid var(--line); background:#fff; font-size:18px; font-weight:800; cursor:pointer; color:var(--ink); }
+  .step-btn:hover{ border-color:var(--blue); color:var(--blue); }
+  .step-val{ font-size:19px; font-weight:800; width:26px; text-align:center; font-family:'Plus Jakarta Sans';}
+
+  .toggle-card{ display:flex; align-items:center; justify-content:space-between; padding:18px 20px; margin-bottom:20px;}
+  .switch{ width:44px; height:26px; border-radius:100px; background:var(--mint); position:relative; cursor:pointer; flex-shrink:0;}
+  .switch::after{ content:''; position:absolute; top:3px; left:21px; width:20px; height:20px; border-radius:50%; background:#fff; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.3);}
+  .switch.off{ background:#D8DEDB; }
+  .switch.off::after{ left:3px; }
+
+  .queue-table{ }
+  .qt-head{ display:flex; font-size:11px; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.05em; padding:0 20px 10px; }
+  .qt-row{ display:flex; align-items:center; padding:13px 20px; border-radius:14px; background:#fff; border:1.4px solid var(--line); margin-bottom:8px;}
+  .qt-row .qc1{ width:34px; height:34px; border-radius:50%; background:var(--blue-tint); color:var(--blue); font-weight:800; font-size:12.5px; display:flex; align-items:center; justify-content:center; margin-right:12px;}
+  .qt-row .qname{ font-size:13.5px; font-weight:700; flex:1; }
+  .qt-row .qwait{ font-size:12px; color:var(--ink-soft); width:110px; }
+  .call-btn{ background:var(--ink); color:#fff; font-size:12px; font-weight:700; padding:8px 14px; border-radius:10px; border:none; cursor:pointer;}
+  .call-btn:hover{ background:var(--blue); }
+
+  @media (max-width: 820px){
+    .stage{ flex-direction:column; align-items:center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="lab-header">
+  <div class="lab-title">Protótipo · Dispo</div>
+  <div class="lab-sub">O que está aberto e disponível agora perto de você — reserve, peça ou entre na fila sem sair do app. Navegue pelas telas abaixo.</div>
+  <div class="tabs">
+    <button class="tab-btn active" data-screen="s1">1 · Descoberta</button>
+    <button class="tab-btn" data-screen="s2">2 · Perfil do local</button>
+    <button class="tab-btn" data-screen="s3">3 · Fila virtual</button>
+    <button class="tab-btn" data-screen="s4">4 · Checkout relâmpago</button>
+    <button class="tab-btn" data-screen="s5">5 · Confirmação</button>
+    <button class="tab-btn" data-screen="s6">6 · Painel Dispo Parceiro</button>
+  </div>
+</div>
+
+<div class="stage">
+
+  <!-- ========== SCREEN 1 — DESCOBERTA ========== -->
+  <div class="screen-wrap active" id="s1">
+    <div class="phone-col">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span>●●● 5G 🔋</span></div>
+          <div class="screen-body">
+            <div class="px" style="margin-top:2px;">
+              <div class="eyebrow">Perto de você · Blumenau, SC</div>
+              <h1 style="font-size:22px; margin-top:2px;">O que está disponível agora?</h1>
+              <div class="search-bar">
+                <span class="icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#9AA9A3" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
+                </span>
+                <input placeholder="Buscar restaurante, barbearia, clínica…" />
+              </div>
+            </div>
+
+            <div class="map-box">
+              <div class="map-grid"></div>
+              <div class="map-user"></div>
+              <div class="map-pin" style="top:28%; left:22%;"><div class="dot dot-green pulse"></div><div class="map-tag">Trattoria Bella</div></div>
+              <div class="map-pin" style="top:60%; left:68%;"><div class="dot dot-orange pulse"></div><div class="map-tag">Barbearia Stilo</div></div>
+              <div class="map-pin" style="top:20%; left:70%;"><div class="dot dot-gray"></div><div class="map-tag">Café Aroma</div></div>
+              <div class="map-pin" style="top:70%; left:30%;"><div class="dot dot-green pulse"></div><div class="map-tag">Clínica Vitta</div></div>
+            </div>
+
+            <div class="section-title"><h3>Disponível agora</h3><span>Ver mapa</span></div>
+
+            <div class="card place-card" onclick="showScreen('s2')">
+              <div class="place-thumb" style="background-image:linear-gradient(160deg,#F0C99B,#E39A6B);"></div>
+              <div class="place-info">
+                <div class="name">Trattoria Bella</div>
+                <div class="meta"><span class="dot dot-green pulse"></span> 150m · <b style="color:var(--mint-deep); font-weight:700;">2 mesas para 1 pessoa agora</b></div>
+              </div>
+              <span class="chev">›</span>
+            </div>
+
+            <div class="card place-card" onclick="showScreen('s3')">
+              <div class="place-thumb" style="background-image:linear-gradient(160deg,#B7C6FF,#7C93F0);"></div>
+              <div class="place-info">
+                <div class="name">Barbearia Stilo</div>
+                <div class="meta"><span class="dot dot-orange pulse"></span> 80m · Fila: 3 pessoas (~20 min)</div>
+              </div>
+              <span class="chev">›</span>
+            </div>
+
+            <div class="card place-card" style="opacity:.55;">
+              <div class="place-thumb" style="background-image:linear-gradient(160deg,#D8C7B8,#B79D8B);"></div>
+              <div class="place-info">
+                <div class="name">Café Aroma</div>
+                <div class="meta"><span class="dot dot-gray"></span> 210m · Fechado até 7h</div>
+              </div>
+              <span class="chev">›</span>
+            </div>
+
+            <div class="card place-card" onclick="showScreen('s2')">
+              <div class="place-thumb" style="background-image:linear-gradient(160deg,#A9E4CE,#5FBF9C);"></div>
+              <div class="place-info">
+                <div class="name">Clínica Vitta</div>
+                <div class="meta"><span class="dot dot-green pulse"></span> 320m · 1 vaga às 12h40</div>
+              </div>
+              <span class="chev">›</span>
+            </div>
+          </div>
+
+          <div class="fab" onclick="luckyMode(this)">
+            <span class="icon dice"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.3" fill="#fff"/><circle cx="16" cy="16" r="1.3" fill="#fff"/><circle cx="12" cy="12" r="1.3" fill="#fff"/></svg></span>
+            Modo Sorte
+          </div>
+
+          <div class="tabbar">
+            <div class="tabbar-item active"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 3 9v12h6v-6h6v6h6V9z"/></svg></span>Descobrir</div>
+            <div class="tabbar-item"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>Fila</div>
+            <div class="tabbar-item"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16"/></svg></span>Reservas</div>
+            <div class="tabbar-item"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.5-4 4-6 7-6s5.5 2 7 6"/></svg></span>Perfil</div>
+          </div>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+      <div class="caption"><b>Descoberta instantânea.</b> O mapa centraliza na sua localização; pontos 🟢🟠⚫ mostram disponibilidade real, e o feed abaixo resume tudo em uma linha.</div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 2 — PERFIL DO LOCAL ========== -->
+  <div class="screen-wrap" id="s2">
+    <div class="phone-col">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="screen-body" style="padding-bottom:0;">
+            <div class="hero-photo">
+              <div class="hero-top">
+                <div class="circle-btn" onclick="showScreen('s1')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10231C" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></div>
+                <div class="circle-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10231C" stroke-width="2.2"><path d="M12 21s-7-4.6-9.5-9C.7 8.5 2 4.8 5.4 4.1 7.8 3.6 10 5 12 7.5c2-2.5 4.2-3.9 6.6-3.4C22 4.8 23.3 8.5 21.5 12 19 16.4 12 21 12 21z"/></svg></div>
+              </div>
+              <div class="badge-float">
+                <div class="dot dot-green pulse badge-dot"></div>
+                <div>
+                  <div class="t1">🟢 2 mesas para 1 pessoa</div>
+                  <div class="t2">Confirmação instantânea</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="place-header">
+              <h2>Trattoria Bella</h2>
+              <div class="cat">Italiana · $$ · 150m daqui <span class="stars">★ 4.8</span></div>
+            </div>
+
+            <div class="info-strip">
+              <div><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5B6E67" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg> Aberto até 23h</div>
+              <div><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5B6E67" stroke-width="2"><path d="M12 21s-7-4.6-9.5-9C.7 8.5 2 4.8 5.4 4.1 7.8 3.6 10 5 12 7.5c2-2.5 4.2-3.9 6.6-3.4C22 4.8 23.3 8.5 21.5 12 19 16.4 12 21 12 21z"/></svg> Rua XV, 220</div>
+            </div>
+
+            <div class="action-list">
+              <div class="action-row" onclick="showScreen('s4')">
+                <div class="aic" style="background:var(--mint-tint);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0BAE85" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div>
+                <div><div class="at">Reservar mesa</div><div class="as">Confirmação instantânea, sem ligar</div></div>
+                <span class="arrow chev">›</span>
+              </div>
+              <div class="action-row" onclick="showScreen('s3')">
+                <div class="aic" style="background:var(--orange-tint);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C96A1E" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+                <div><div class="at">Entrar na fila virtual</div><div class="as">Avisamos quando chegar sua vez</div></div>
+                <span class="arrow chev">›</span>
+              </div>
+              <div class="action-row" onclick="showScreen('s4')">
+                <div class="aic" style="background:var(--blue-tint);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3557FF" stroke-width="2"><path d="M6 2 3 7v13a2 2 0 002 2h14a2 2 0 002-2V7l-3-5H6z"/><path d="M3 7h18M9 11a3 3 0 006 0"/></svg></div>
+                <div><div class="at">Pedir para viagem</div><div class="as">Pague no app, retire pronto</div></div>
+                <span class="arrow chev">›</span>
+              </div>
+              <div class="action-row" onclick="showScreen('s4')">
+                <div class="aic" style="background:#F2F0FF;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6E4FE0" stroke-width="2"><path d="M20 12v7a1 1 0 01-1 1H5a1 1 0 01-1-1v-7M2 7h20v5H2zM12 22V7M12 7c-2 0-3.5-1.5-3.5-3.5S10 0 12 3c0-2.5 1.5-3.5 3.5-3.5S19 5 17 7z"/></svg></div>
+                <div><div class="at">Comprar voucher</div><div class="as">Garanta seu lugar ou serviço</div></div>
+                <span class="arrow chev">›</span>
+              </div>
+            </div>
+          </div>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+      <div class="caption"><b>Ações em um toque.</b> O selo de disponibilidade confirma o status e as ações levam direto ao checkout, sem redirecionamentos ou cadastros repetidos.</div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 3 — FILA VIRTUAL ========== -->
+  <div class="screen-wrap" id="s3">
+    <div class="phone-col">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span>●●● 5G 🔋</span></div>
+          <div class="screen-body">
+            <div class="px" style="display:flex; align-items:center; gap:10px; margin-top:4px;">
+              <div class="circle-btn" onclick="showScreen('s2')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10231C" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></div>
+              <div style="font-size:14px; font-weight:700;">Barbearia Stilo</div>
+            </div>
+
+            <div class="queue-hero">
+              <span class="pill pill-orange">🟠 Fila ativa</span>
+              <div class="queue-ring">
+                <svg viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="#EEF1F0" stroke-width="10"/>
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="#FF9B4D" stroke-width="10" stroke-linecap="round" stroke-dasharray="326" stroke-dashoffset="90"/>
+                </svg>
+                <div class="num"><b>3º</b><span>na fila</span></div>
+              </div>
+              <div style="font-size:13.5px; color:var(--ink-soft);">Tempo estimado: <b style="color:var(--ink);">~20 minutos</b></div>
+            </div>
+
+            <div class="notice-box">
+              <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#2B3F8F" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></span>
+              <p>Vamos te avisar por notificação assim que faltarem 2 pessoas na sua frente — pode esperar em qualquer lugar por perto.</p>
+            </div>
+
+            <div class="queue-list">
+              <div class="queue-row"><div class="qavatar">M</div> Maria S. <span style="margin-left:auto; color:var(--ink-soft); font-size:12px;">agora</span></div>
+              <div class="queue-row"><div class="qavatar">J</div> João P. <span style="margin-left:auto; color:var(--ink-soft); font-size:12px;">~7 min</span></div>
+              <div class="queue-row me"><div class="qavatar" style="background:var(--mint); color:#04201A;">V</div> Você <span style="margin-left:auto; font-size:12px;">~20 min</span></div>
+              <div class="queue-row"><div class="qavatar">R</div> Rafael T. <span style="margin-left:auto; color:var(--ink-soft); font-size:12px;">~28 min</span></div>
+            </div>
+          </div>
+          <div class="px" style="display:flex; gap:10px; padding-bottom:26px; padding-top:8px;">
+            <button class="btn btn-outline" style="flex:1;">Cancelar</button>
+            <button class="btn btn-primary" style="flex:2;" onclick="showScreen('s5')">Adicionar lembrete</button>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>Fila virtual.</b> Sua posição, o tempo estimado e o aviso automático — sem precisar ficar esperando em pé no local.</div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 4 — CHECKOUT RELÂMPAGO ========== -->
+  <div class="screen-wrap" id="s4">
+    <div class="phone-col">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span>●●● 5G 🔋</span></div>
+          <div class="screen-body">
+            <div class="px" style="display:flex; align-items:center; gap:10px; margin-top:4px;">
+              <div class="circle-btn" onclick="showScreen('s2')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10231C" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></div>
+              <div style="font-size:16px; font-weight:800;">Confirmar reserva</div>
+            </div>
+
+            <div class="card summary-card">
+              <div class="summary-row"><span class="lbl">Local</span><b>Trattoria Bella</b></div>
+              <div class="summary-row"><span class="lbl">Mesa</span><b>1 pessoa</b></div>
+              <div class="summary-row"><span class="lbl">Horário</span><span class="now-tag">Agora · 12:45</span></div>
+              <div class="summary-row"><span class="lbl">Tolerância</span><b>10 min para chegar</b></div>
+              <div class="summary-row total"><span>Total a pagar no local</span><b>R$ 0,00</b></div>
+            </div>
+
+            <div class="section-title" style="margin-top:6px;"><h3 style="font-size:14px;">Pagamento salvo</h3></div>
+            <div class="pay-row">
+              <div class="pic"></div>
+              <div style="flex:1;"><div class="pt">Cartão •••• 4471</div><div class="ps">Usado por padrão</div></div>
+              <span class="chev">Trocar</span>
+            </div>
+
+            <div class="confirm-zone">
+              <div class="bio-ring"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#17D6A3" stroke-width="1.8"><path d="M12 11a3 3 0 013 3v2M6 15v-1a6 6 0 0112 0M9 15v-1a3 3 0 016 0v3a5 5 0 01-5 5"/></svg></div>
+              <div class="bio-txt">Toque para confirmar com biometria<br>Reserva pré-configurada para agora</div>
+            </div>
+          </div>
+          <div class="px" style="padding-bottom:26px; padding-top:4px;">
+            <button class="btn btn-primary btn-block" onclick="showScreen('s5')">Confirmar e reservar</button>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>Checkout relâmpago.</b> Dados de pagamento já salvos; um toque com biometria fecha a reserva em segundos.</div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 5 — CONFIRMAÇÃO ========== -->
+  <div class="screen-wrap" id="s5">
+    <div class="phone-col">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span>●●● 5G 🔋</span></div>
+          <div class="screen-body">
+            <div class="confirm-top">
+              <div class="check-badge"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0BAE85" stroke-width="2.4"><path d="M5 12l5 5L20 7"/></svg></div>
+              <h2 style="font-size:19px;">Mesa reservada!</h2>
+              <div style="font-size:13px; color:var(--ink-soft); margin-top:4px;">Trattoria Bella · 1 pessoa</div>
+            </div>
+
+            <div class="card qr-card">
+              <div class="qr-box">
+                <svg width="120" height="120" viewBox="0 0 100 100">
+                  <rect width="100" height="100" fill="#fff"/>
+                  <g fill="#10231C">
+                    <rect x="6" y="6" width="22" height="22"/><rect x="12" y="12" width="10" height="10" fill="#fff"/>
+                    <rect x="72" y="6" width="22" height="22"/><rect x="78" y="12" width="10" height="10" fill="#fff"/>
+                    <rect x="6" y="72" width="22" height="22"/><rect x="12" y="78" width="10" height="10" fill="#fff"/>
+                    <rect x="36" y="10" width="6" height="6"/><rect x="46" y="10" width="6" height="6"/><rect x="56" y="16" width="6" height="6"/>
+                    <rect x="36" y="36" width="6" height="6"/><rect x="48" y="36" width="10" height="10"/><rect x="62" y="36" width="6" height="6"/>
+                    <rect x="36" y="48" width="6" height="6"/><rect x="60" y="50" width="6" height="6"/><rect x="72" y="46" width="6" height="6"/>
+                    <rect x="36" y="60" width="6" height="16"/><rect x="50" y="62" width="6" height="6"/><rect x="62" y="66" width="10" height="10"/>
+                    <rect x="80" y="40" width="6" height="6"/><rect x="80" y="56" width="14" height="6"/><rect x="80" y="70" width="6" height="14"/>
+                    <rect x="46" y="80" width="18" height="6"/><rect x="70" y="80" width="6" height="6"/>
+                  </g>
+                </svg>
+              </div>
+              <div class="timer-row">
+                <div class="timer-ring">
+                  <svg viewBox="0 0 64 64">
+                    <circle cx="32" cy="32" r="27" fill="none" stroke="#EEF1F0" stroke-width="7"/>
+                    <circle cx="32" cy="32" r="27" fill="none" stroke="#17D6A3" stroke-width="7" stroke-linecap="round" stroke-dasharray="170" stroke-dashoffset="42"/>
+                  </svg>
+                </div>
+                <div style="flex:1;">
+                  <div class="tt">Chegue até 12:55</div>
+                  <div class="ts">10 minutos restantes</div>
+                </div>
+                <span class="pill pill-green">Ativa</span>
+              </div>
+            </div>
+
+            <div class="wallet-row">
+              <button class="btn btn-outline"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10231C" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg> Carteira digital</button>
+              <button class="btn btn-mint"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#04201A" stroke-width="2"><path d="M12 21s-7-4.6-9-9c-1.6-3.7 1-7 5-7 2 0 3.6 1.2 4 2 .4-.8 2-2 4-2 4 0 6.6 3.3 5 7-2 4.4-9 9-9 9z"/></svg> Navegar até lá</button>
+            </div>
+          </div>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+      <div class="caption"><b>Confirmação e tranquilidade.</b> QR code, timer regressivo e navegação direta — na chegada, é só escanear.</div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 6 — PAINEL DISPO PARCEIRO ========== -->
+  <div class="screen-wrap" id="s6">
+    <div class="phone-col" style="align-items:center;">
+      <div class="tablet">
+        <div class="tscreen">
+          <div class="side-nav">
+            <div class="logo"><span class="dotlogo"></span>Dispo Parceiro</div>
+            <div class="side-item active"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg> Painel ao vivo</div>
+            <div class="side-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg> Fila virtual</div>
+            <div class="side-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16"/></svg> Reservas</div>
+            <div class="side-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-6"/></svg> Relatórios</div>
+            <div class="side-foot">Trattoria Bella<br>Painel conectado</div>
+          </div>
+          <div class="panel-main">
+            <div class="panel-head">
+              <div><h2>Bom dia, Trattoria Bella</h2><div class="sub">Terça-feira · 12:41</div></div>
+              <div class="live-tag"><span class="dt"></span> Ao vivo para clientes</div>
+            </div>
+
+            <div class="kpi-row">
+              <div class="card kpi"><div class="kl">Mesas livres agora</div><div class="kv" id="kpi-mesas" style="color:var(--mint-deep);">2</div></div>
+              <div class="card kpi"><div class="kl">Na fila virtual</div><div class="kv">3</div></div>
+              <div class="card kpi"><div class="kl">Reservas hoje</div><div class="kv">18</div></div>
+            </div>
+
+            <div class="card stepper-card">
+              <div><div class="sl">Mesas para 1 pessoa</div><div class="ss">Atualiza o status ao vivo no app dos clientes</div></div>
+              <div class="stepper">
+                <button class="step-btn" onclick="stepMesa(-1)">–</button>
+                <div class="step-val" id="mesa-val">2</div>
+                <button class="step-btn" onclick="stepMesa(1)">+</button>
+              </div>
+            </div>
+
+            <div class="card toggle-card">
+              <div><div class="sl">Fila virtual aberta</div><div class="ss">Clientes podem entrar na fila pelo app</div></div>
+              <div class="switch" id="queue-switch" onclick="toggleSwitch(this)"></div>
+            </div>
+
+            <div class="section-title" style="margin:0 0 10px;"><h3 style="font-size:14px;">Fila agora</h3><span>Ver tudo</span></div>
+            <div class="queue-table">
+              <div class="qt-row">
+                <div class="qc1">M</div><div class="qname">Maria S.</div><div class="qwait">esperando 2 min</div>
+                <button class="call-btn">Chamar</button>
+              </div>
+              <div class="qt-row">
+                <div class="qc1">J</div><div class="qname">João P.</div><div class="qwait">esperando 6 min</div>
+                <button class="call-btn">Chamar</button>
+              </div>
+              <div class="qt-row">
+                <div class="qc1">V</div><div class="qname">Cliente Dispo</div><div class="qwait">esperando 9 min</div>
+                <button class="call-btn">Chamar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="caption" style="max-width:600px;"><b>Painel Dispo Parceiro.</b> O gerente controla mesas livres, abre ou fecha a fila e chama o próximo cliente — tudo em tempo real.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function showScreen(id){
+    document.querySelectorAll('.screen-wrap').forEach(w => w.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelector('.tab-btn[data-screen="'+id+'"]').classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=> showScreen(btn.dataset.screen));
+  });
+
+  function luckyMode(el){
+    el.style.transform = 'scale(.9)';
+    setTimeout(()=>{ el.style.transform=''; showScreen('s2'); }, 180);
+  }
+
+  let mesaCount = 2;
+  function stepMesa(d){
+    mesaCount = Math.max(0, Math.min(9, mesaCount + d));
+    document.getElementById('mesa-val').textContent = mesaCount;
+    document.getElementById('kpi-mesas').textContent = mesaCount;
+    document.getElementById('kpi-mesas').style.color = mesaCount > 0 ? 'var(--mint-deep)' : '#C96A1E';
+  }
+  function toggleSwitch(el){
+    el.classList.toggle('off');
+  }
+</script>
+</body>
+</html>
